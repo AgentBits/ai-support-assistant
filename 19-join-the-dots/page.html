@@ -216,7 +216,7 @@ document.getElementById('form').onsubmit = async (event) => {
   } catch (e) { raw = raw.trim() ? raw + '\n\n' + FAILED + ' Please try again.' : FAILED + ' Please try again.'; }
   paint(reply, raw); messages.push({ role: 'assistant', content: raw }); reply.dataset.done = '1';
   reply.closest('.turn').dataset.reply = raw;   // the reply exactly as the app sent it
-  if (id) votes(reply.closest('.body'), id);
+  if (id && !reply.classList.contains('error')) votes(reply.closest('.body'), id);   // nothing to rate on the error state
   sendButton.disabled = false; text.focus(); scroll();
 };
 // Video 18: a thumbs up or down under each reply, sent with the reply's trace id
