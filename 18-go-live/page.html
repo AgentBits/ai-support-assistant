@@ -4,50 +4,235 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blue Kite Shoes support</title>
 <style>
+:root{--kite:#2563c9;--kite-dark:#1d4fa3;--kite-tint:#e8effb;--ink:#1c2433;--slate:#5d6679;--line:#dfe4ee;--page:#f5f7fb;--amber:#8a5300;--amber-tint:#fff4df}
 *{box-sizing:border-box}
-body{margin:0;height:100vh;display:flex;flex-direction:column;background:#fff;color:#1b1d23;font:500 25px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{display:flex;align-items:center;gap:14px;padding:20px 32px;border-bottom:1px solid #e9e9ee;font-weight:700;font-size:24px}
-header svg{width:38px;height:38px}@media(max-width:700px){header{padding:14px 24px;font-size:23px}main{padding:18px 24px;gap:14px}form{padding:6px 24px 16px}label{padding:5px 7px 5px 20px}}header small{margin-left:auto;font-weight:500;font-size:18px;color:#5b6072}
-main{flex:1;overflow:auto;padding:26px 32px;display:flex;flex-direction:column;gap:20px}
-.me{align-self:flex-end;max-width:78%;background:#eef1f6;border-radius:22px;padding:12px 22px}
-.ai{align-self:flex-start;max-width:92%}
-.wait::after{content:"●●●";color:#b9becb;letter-spacing:5px;font-size:17px}
-form{padding:10px 32px 26px}
-label{display:flex;align-items:center;gap:12px;border:1.5px solid #c9cdd8;border-radius:28px;padding:8px 10px 8px 24px}
-input{flex:1;min-width:0;border:0;outline:0;font:inherit;background:none}input::placeholder{color:#6b7183}
-#user{flex:none;width:6.5em;margin-left:6px;border-bottom:1.5px solid #c9cdd8;font-weight:600;color:#1b1d23}
-button{width:44px;height:44px;border:0;border-radius:50%;background:#1b1d23;color:#fff;font-size:22px;cursor:pointer}
-.votes{display:flex;gap:8px;margin-top:6px}.votes button{width:auto;height:auto;padding:2px 12px;border:1.5px solid #c9cdd8;border-radius:16px;background:#fff;color:#1b1d23;font-size:18px}
-.votes button[aria-pressed=true]{border-color:#1b1d23;background:#eef1f6}.votes small{align-self:center;font-size:16px;color:#5b6072}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--page);color:var(--ink);font:400 18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #8fb2ec;outline-offset:2px}
+
+header{flex:none;display:flex;align-items:center;gap:14px;padding:14px 32px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{width:36px;height:36px;flex:none}
+.brand b{display:block;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.brand span{display:block;font-size:15px;line-height:1.3;color:var(--slate)}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--slate);white-space:nowrap}
+#user{width:7.5em;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--page);font-size:16px;font-weight:600;color:var(--ink)}
+#user:hover{border-color:#c6cfdf}
+
+main{flex:1;overflow:auto}
+.thread{max-width:820px;margin:0 auto;padding:28px 32px 12px;display:flex;flex-direction:column;gap:22px}
+.empty{margin:auto;padding:48px 24px;text-align:center;color:var(--slate);font-size:17px}
+.empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:4px}
+
+.me{align-self:flex-end;max-width:min(78%,36em);padding:11px 18px;background:var(--kite);color:#fff;border-radius:18px 18px 6px 18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.turn{display:flex;gap:12px;align-items:flex-start;max-width:100%}
+.avatar{flex:none;width:34px;height:34px;margin-top:2px;border-radius:50%;background:var(--kite-tint);display:grid;place-items:center}
+.avatar svg{width:20px;height:20px}
+.body{min-width:0;max-width:65ch}
+.ai{padding:13px 18px;background:#fff;border:1px solid var(--line);border-radius:6px 18px 18px 18px;overflow-wrap:anywhere}
+.ai p{margin:0}.ai p+p{margin-top:.7em}
+.ai sup{font-size:14px;line-height:0;margin-left:1px;padding:1px 4px;border-radius:4px;background:var(--kite-tint);color:var(--kite-dark);font-weight:600;vertical-align:.55em}
+.ai.wait{display:flex;gap:6px;align-items:center;width:max-content;padding:16px 18px}
+.ai.wait i{width:8px;height:8px;border-radius:50%;background:#a7b1c4;animation:dot 1.2s infinite ease-in-out}
+.ai.wait i:nth-child(2){animation-delay:.15s}.ai.wait i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.ai.wait i{animation:none;opacity:.6}}
+.ai p.fix{margin-top:.8em;padding:9px 12px;border-left:3px solid #e0a23b;border-radius:4px;background:var(--amber-tint);color:var(--amber)}
+.ai.error{display:flex;gap:10px;align-items:flex-start;background:var(--amber-tint);border-color:#f0d9ad;color:var(--amber)}
+.ai.error svg{flex:none;width:20px;height:20px;margin-top:3px}
+
+.sources{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:5px 12px 5px 6px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:15px;line-height:1.3;color:var(--ink)}
+.chip .n{flex:none;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:var(--kite-tint);color:var(--kite-dark);font-weight:700;font-size:14px;display:grid;place-items:center}
+.chip .n+.n{margin-left:-3px}
+.chip svg{flex:none;width:16px;height:16px;color:var(--slate)}
+.chip .where{color:var(--slate)}
+.chip .where::before{content:'· ';color:#a3acbd}
+.chip.private{background:#f4f8ff;border-color:#cddcf6}
+.chip.community{border-style:dashed}
+.votes{display:flex;align-items:center;gap:4px;margin-top:8px}
+.votes button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:#8b94a7;cursor:pointer}
+.votes button:hover{background:#fff;border-color:var(--line);color:var(--ink)}
+.votes button[aria-pressed=true]{background:var(--kite-tint);color:var(--kite-dark)}
+.votes svg{width:18px;height:18px}
+.votes small{margin-left:6px;font-size:14px;color:var(--slate)}
+
+footer{flex:none;background:linear-gradient(transparent,var(--page) 30%);padding:10px 32px 14px}
+form{max-width:820px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 20px;background:#fff;border:1px solid #cfd6e3;border-radius:16px;box-shadow:0 1px 2px rgba(28,36,51,.05)}
+.bar:focus-within{border-color:var(--kite);box-shadow:0 0 0 3px #d6e3f8}
+#text{flex:1;min-width:0;padding:9px 0;border:0;outline:0;background:none}
+#text::placeholder{color:#7c869a}
+.send{flex:none;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:12px;background:var(--kite);color:#fff;cursor:pointer}
+.send:hover{background:var(--kite-dark)}.send:disabled{background:#b9c6de;cursor:default}
+.send svg{width:20px;height:20px}
+.note{display:flex;justify-content:space-between;gap:16px;max-width:820px;margin:8px auto 0;padding:0 6px;font-size:14px;color:var(--slate)}
+kbd{font:inherit;font-weight:600;padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:#fff}
+
+@media (max-width:820px){header{padding:12px 20px}.thread{padding:20px 20px 8px}footer{padding:8px 20px 12px}.me{max-width:88%}}
+@media (max-width:560px){.brand span{display:none}.who span{display:none}.note .hint{display:none}}
 </style>
 </head>
 <body>
-<header><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 17 20 31 6 17Z" fill="#2563c9"/><path d="M20 3v28M6 17h28" stroke="#fff" stroke-width="2"/><path d="M20 31c3 3-3 4 0 7" stroke="#2563c9" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>Blue Kite Shoes<small>Signed in as<input id="user" value="guest" aria-label="Signed in as" autocomplete="off"></small></header>
-<main id="chat" aria-live="polite"></main>
-<form id="form"><label><input id="text" placeholder="Ask about your order or a return" autocomplete="off" aria-label="Message"><button aria-label="Send">↑</button></label></form>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 17 20 31 6 17Z" fill="#2563c9"/><path d="M20 3v28M6 17h28" stroke="#fff" stroke-width="2"/><path d="M20 31c3 3-3 4 0 7" stroke="#2563c9" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+    <div><b>Blue Kite Shoes</b><span>Support assistant</span></div>
+  </div>
+  <label class="who"><span>Signed in as</span><input id="user" value="guest" aria-label="Signed in as" autocomplete="off" spellcheck="false"></label>
+</header>
+<main id="chat" aria-live="polite"><div class="thread" id="thread"><p class="empty" id="empty"><b>How can we help?</b>Ask about delivery, returns, sizes or your order.</p></div></main>
+<footer>
+  <form id="form">
+    <div class="bar"><input id="text" placeholder="Ask about your order or a return" autocomplete="off" aria-label="Message">
+      <button class="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+    <div class="note"><span>Answers come from the shop's help pages. Check the sources.</span><span class="hint"><kbd>Enter</kbd> to send</span></div>
+  </form>
+</footer>
 <script>
-const chat = document.getElementById('chat'), text = document.getElementById('text'), messages = [];
-const add = (kind, words) => { const e = document.createElement('div'); e.className = kind; e.textContent = words; chat.append(e); chat.scrollTop = chat.scrollHeight; return e; };
+// Video 18: the chat page. Replies are untrusted text: the page builds every element with textContent, never innerHTML.
+// The reply the app sent is kept exactly as sent (messages, captions and runs match); only its display changes:
+// [1] [R] markers become small superscripts, and the "Sources:" part is drawn as chips holding page titles.
+const chat = document.getElementById('chat'), thread = document.getElementById('thread'), text = document.getElementById('text');
+const sendButton = document.querySelector('.send'), messages = [];
+const FAILED = "Sorry, the assistant can't answer right now.";
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, cls, words) => { const e = document.createElement(tag); if (cls) e.className = cls; if (words != null) e.textContent = words; return e; };
+const icon = (d, extra) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
+  s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true');
+  for (const p of [d].concat(extra || [])) { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', p); s.append(e); } return s; };
+const kite = () => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 40 40'); s.setAttribute('aria-hidden', 'true');
+  const a = document.createElementNS(NS, 'path'); a.setAttribute('d', 'M20 3 34 17 20 31 6 17Z'); a.setAttribute('fill', '#2563c9');
+  const b = document.createElementNS(NS, 'path'); b.setAttribute('d', 'M20 3v28M6 17h28'); b.setAttribute('stroke', '#fff'); b.setAttribute('stroke-width', '2.4'); s.append(a, b); return s; };
+const scroll = () => { chat.scrollTop = chat.scrollHeight; };
+
+// ===== sourceChips: BEGIN (pure; copied word for word into lib/chat.js, where a test checks both give the same chips) =====
+// sourceChips(replyText) -> {text, chips: [{n: ["1", "3"], label, kind, title, notes: [...]}]}
+//   text  = the reply as the app sent it, up to its "Sources:" part (a "Sources" still arriving while streaming is left out)
+//   chips = one per source the "Sources:" part names, in its order; sources with the same label share one chip (n lists them)
+// Every word comes from the app's own Sources line (app.py sources()): the chunk's path, its heading or part, and the
+// app's notes. No file path is shown. Kinds and notes:
+//   [R] shop rules -> "Shop rules" (rules) · [T] order system -> "Order system" (orders) · [G] -> "Knowledge graph" (graph)
+//   source/site/...      -> "<heading> · Help page" (page)            source/pdf/... -> "<heading> · PDF" (pdf)
+//   "(read from a picture)" (the app's own note, video 20) -> note "read from a picture" (kind picture)
+//   source/orders/...    -> note "private to you" (private): a file there belongs to the customer it names (ingest.py
+//                           audience_of / picture_audience), and search only returns pages for everyone or the asker's own
+//   source/community/... -> note "posted by others, not the shop's word" (community): the app's own words (app.py, TRUST)
+// The title is the chunk's heading; a chunk with only "part N" gets its file name in words ("size-chart-adults.png" -> "Size chart adults").
+function sourceChips(replyText) {
+  const raw = String(replyText);
+  const at = raw.search(/\n\s*Sources:/);
+  if (at < 0) {
+    const partial = raw.search(/\n\s*S(o(u(r(c(e(s)?)?)?)?)?)?$/);
+    return { text: partial < 0 ? raw : raw.slice(0, partial), chips: [] };
+  }
+  const list = raw.slice(raw.indexOf('Sources:', at) + 'Sources:'.length);
+  const named = { R: ['Shop rules', 'rules'], T: ['Order system', 'orders'], G: ['Knowledge graph', 'graph'] };
+  const words = s => { const t = s.replace(/[-_]+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const chips = [], byLabel = {};
+  const re = /\[([0-9]{1,2}|[A-Z])\]\s*([\s\S]*?)(?=\s*·\s*\[(?:[0-9]{1,2}|[A-Z])\]|\s*$)/g;
+  let m;
+  while ((m = re.exec(list))) {
+    const n = m[1], rest = m[2].trim();
+    let title, kind, notes = [];
+    if (named[n] && !/^source\//.test(rest)) { [title, kind] = named[n]; }
+    else {
+      const picture = /\(read from a picture\)\s*$/.test(rest);
+      const parts = rest.replace(/\s*\(read from a picture\)\s*$/, '').split(' · ').map(s => s.trim()).filter(Boolean);
+      const path = parts[0] || '', file = path.split('/').pop() || path;
+      const heads = parts.slice(1).filter(p => !/^part \d+$/i.test(p));
+      title = heads.length ? heads[heads.length - 1].replace(/^\d+\.\s*/, '') : words(file.replace(/\.[a-z0-9]+$/i, ''));
+      kind = /^source\/pdf\//.test(path) ? 'pdf' : 'page';
+      if (/^source\/site\//.test(path)) notes.push('Help page');
+      if (kind === 'pdf') notes.push('PDF');
+      if (picture) { kind = 'picture'; notes.push('read from a picture'); }
+      if (/^source\/orders\//.test(path)) { kind = 'private'; notes.push('private to you'); }
+      if (/^source\/community\//.test(path)) { kind = 'community'; notes.push("posted by others, not the shop's word"); }
+    }
+    const label = [title].concat(notes).join(' · ');
+    if (byLabel[label]) { if (!byLabel[label].n.includes(n)) byLabel[label].n.push(n); continue; }
+    byLabel[label] = { n: [n], label, kind, title, notes };
+    chips.push(byLabel[label]);
+  }
+  return { text: raw.slice(0, at), chips };
+}
+// ===== sourceChips: END =====
+
+const CHIP_ICON = {   // small icons beside the words (the words stay in the label)
+  picture: ['M4 5h16v14H4z', 'M4 16l5-5 4 4 3-3 4 4', 'M15 9.5h.01'],
+  private: ['M6 11h12v9H6z', 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+  community: ['M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'M3 20a5 5 0 0 1 10 0', 'M16 11a3 3 0 1 0 0-6', 'M21 20a5 5 0 0 0-5-5'] };
+function paint(bubble, raw) {   // draws the reply as it is so far
+  bubble.replaceChildren(); bubble.classList.remove('wait', 'error');
+  const turn = bubble.closest('.turn'), old = turn.querySelector('.sources'); if (old) old.remove();
+  if (raw.trim().startsWith(FAILED) || raw.includes('\n\n' + FAILED)) {
+    bubble.classList.add('error'); bubble.append(icon('M12 8v5', ['M12 16.5v.01', 'M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z']));
+  }
+  const { text: body, chips } = sourceChips(raw), box = el('div');
+  for (const para of body.trim().split(/\n{2,}/)) {
+    const p = el('p', /^Correction:/.test(para.trim()) ? 'fix' : null); let first = true;
+    for (const line of para.split('\n')) {
+      if (!first) p.append(el('br')); first = false;
+      for (const piece of line.split(/(\[[^\]\s]{1,3}\])/)) {
+        if (/^\[[^\]\s]{1,3}\]$/.test(piece)) { const s = el('sup', null, piece.slice(1, -1)); s.title = 'Source ' + piece.slice(1, -1); p.append(s); }
+        else if (piece) p.append(document.createTextNode(piece));
+      }
+    }
+    box.append(p);
+  }
+  bubble.append(box);
+  if (chips.length) {
+    const row = el('div', 'sources'); row.setAttribute('aria-label', 'Sources');
+    for (const c of chips) {
+      const chip = el('span', 'chip ' + c.kind); chip.title = c.label;
+      for (const n of c.n) chip.append(el('span', 'n', n));
+      if (CHIP_ICON[c.kind]) chip.append(icon(CHIP_ICON[c.kind][0], CHIP_ICON[c.kind].slice(1)));
+      chip.append(el('span', 't', c.title));
+      for (const note of c.notes) chip.append(el('span', 'where', note));
+      row.append(chip);
+    }
+    bubble.after(row);
+  }
+}
+function turnFor() {
+  const turn = el('div', 'turn'), av = el('div', 'avatar'), body = el('div', 'body'), bubble = el('div', 'ai wait');
+  av.append(kite()); bubble.append(el('i'), el('i'), el('i')); bubble.setAttribute('aria-label', 'The assistant is writing');
+  body.append(bubble); turn.append(av, body); thread.append(turn); scroll(); return bubble;
+}
+
 document.getElementById('form').onsubmit = async (event) => {
-  event.preventDefault(); const words = text.value.trim(); if (!words) return;
-  text.value = ''; add('me', words); messages.push({ role: 'user', content: words });
-  const reply = add('ai wait', ''), answer = await fetch('/ask' + location.search, { method: 'POST', body: JSON.stringify({ user: document.getElementById('user').value, messages }) }), reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
-  for (;;) { const { value, done } = await reader.read(); if (done) break; reply.classList.remove('wait'); reply.textContent += value; chat.scrollTop = chat.scrollHeight; }
-  messages.push({ role: 'assistant', content: reply.textContent }); reply.dataset.done = '1';
-  const id = answer.headers.get('X-Trace-Id'); if (id) votes(reply, id);
+  event.preventDefault(); const words = text.value.trim(); if (!words || sendButton.disabled) return;
+  document.getElementById('empty')?.remove();
+  text.value = ''; thread.append(el('div', 'me', words)); messages.push({ role: 'user', content: words });
+  const reply = turnFor(); let raw = '', id = null; sendButton.disabled = true;
+  try {
+    const answer = await fetch('/ask' + location.search, { method: 'POST', body: JSON.stringify({ user: document.getElementById('user').value, messages }) });
+    if (!answer.ok) throw new Error('HTTP ' + answer.status);
+    id = answer.headers.get('X-Trace-Id');
+    const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (;;) { const { value, done } = await reader.read(); if (done) break; raw += value; paint(reply, raw); scroll(); }
+    if (!raw.trim()) raw = FAILED + ' Please try again.';
+  } catch (e) { raw = raw.trim() ? raw + '\n\n' + FAILED + ' Please try again.' : FAILED + ' Please try again.'; }
+  paint(reply, raw); messages.push({ role: 'assistant', content: raw }); reply.dataset.done = '1';
+  reply.closest('.turn').dataset.reply = raw;   // the reply exactly as the app sent it
+  if (id) votes(reply.closest('.body'), id);
+  sendButton.disabled = false; text.focus(); scroll();
 };
-// Video 18: thumbs up or down under each reply, sent with the reply's trace id
-const votes = (reply, id) => {
-  const box = document.createElement('div'); box.className = 'votes'; reply.after(box);
-  for (const [vote, mark, name] of [['up', '👍', 'Helpful'], ['down', '👎', 'Not helpful']]) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = mark; b.setAttribute('aria-label', name); b.setAttribute('aria-pressed', 'false');
+// Video 18: a thumbs up or down under each reply, sent with the reply's trace id
+const THUMB = ['M7 10v11', 'M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 18.5 21H7V10l4-8a3 3 0 0 1 4 3.9Z'];
+const votes = (body, id) => {
+  const box = el('div', 'votes'), note = el('small'); body.append(box);
+  for (const [vote, name, flip] of [['up', 'Helpful', false], ['down', 'Not helpful', true]]) {
+    const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', name); b.title = name; b.setAttribute('aria-pressed', 'false');
+    const s = icon(THUMB[0], [THUMB[1]]); if (flip) s.style.transform = 'rotate(180deg)'; b.append(s);
     b.onclick = async () => {
       const r = await fetch('/feedback', { method: 'POST', body: JSON.stringify({ trace_id: id, vote }) });
-      if (r.ok) { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); box.querySelector('small').textContent = 'Thanks'; }
+      if (r.ok) { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); note.textContent = 'Thanks for the feedback'; }
     };
     box.append(b);
   }
-  box.append(document.createElement('small'));
+  box.append(note);
 };
 </script>
 </body>
