@@ -59,8 +59,11 @@ LLM_MODEL = os.environ.get("LLM_MODEL", "llama3.2")
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
 PORT = int(os.environ.get("PORT", "8200"))
 HOST = os.environ.get("HOST", "127.0.0.1")                # video 18: only this computer can reach it; never 0.0.0.0 without APP_PASSWORD set
+FAILED = "Sorry, the assistant can't answer right now. Please try again."   # video 18: what the customer sees when a step fails
 APP_PASSWORD = os.environ.get("APP_PASSWORD", "")          # video 18: set, every page asks for it (HTTP basic auth); unset, no check (this computer only)
 TEMPERATURE = os.environ.get("TEMPERATURE", "0")             # empty = leave it out of the request (some models reject it)
+if TEMPERATURE.strip().lower() in ("none", "off"):   # video 18: the same as empty, for a host whose settings page can't hold an empty value
+    TEMPERATURE = ""
 TOP_CHUNKS = int(os.environ.get("TOP_CHUNKS", "5"))      # how many chunks go into the prompt
 SEARCH_MODE = os.environ.get("SEARCH_MODE", "hybrid")     # meaning, keyword or hybrid (both)
 CANDIDATES = int(os.environ.get("CANDIDATES", "10"))      # how many chunks the search finds before reranking
@@ -557,8 +560,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self.ask(messages, user, options)
         except Exception as e:
-            self.out["error"] = repr(e)[:300]
-            raise
+            # Video 18: a failed step (most often the model service) must never look like an endless wait.
+            self.out["error"] = trace.describe(e)
+            log(f"error: {self.out['error']}")
+            self.send(("\n\n" if "".join(self.sent).strip() else "") + FAILED)
         finally:
             reply = "".join(self.sent).strip()
             self.out["safe"] = reply.split("\n\nSources:")[0].endswith(guard.SAFE)

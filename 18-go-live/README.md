@@ -164,7 +164,7 @@ Set none of them and the defaults are used.
 | `LLM_MODEL` | `llama3.2` | Replies are slow or memory is short: `llama3.2:1b`, or another model your service offers |
 | `LLM_API_KEY` | empty | Only for a provider that needs a key (Claude does). Ollama doesn't. Put it in a private settings file, never in a shared one |
 | `PORT` | `8200` | Something else is using port 8200 |
-| `TEMPERATURE` | `0` | You want to see how answers vary (video 2). Empty (`TEMPERATURE=`) leaves it out of the request: needed for Claude Haiku 5.5, which rejects it |
+| `TEMPERATURE` | `0` | You want to see how answers vary (video 2). Empty (`TEMPERATURE=`) or `none` leaves it out of the request: needed for Claude Haiku 5.5, which rejects it |
 
 
 **To use Claude Haiku 5.5 for the answers** (as in this video), set these five; everything else stays as it is:

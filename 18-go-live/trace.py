@@ -13,6 +13,7 @@ import os
 import pathlib
 import threading
 import time
+import urllib.error
 import uuid
 
 HERE = pathlib.Path(__file__).parent
@@ -42,6 +43,27 @@ def start(user, question, question_id=None, settings=None):
     return t
 
 
+def describe(e):
+    """Video 18: what went wrong, for the trace and the log. For an HTTP error from the model service: its status and the
+    first 300 characters of the body it sent back (it names the bad setting, e.g. an unknown model). Never the request
+    or its headers, so never the key."""
+    detail = getattr(e, "detail", None)
+    if detail is None:
+        if isinstance(e, urllib.error.HTTPError):
+            try:
+                body = e.read()[:300].decode("utf-8", "replace")
+            except Exception:
+                body = ""
+            detail = f"HTTP {e.code} {e.reason}: {body}".strip()
+        else:
+            detail = repr(e)[:300]
+        try:
+            e.detail = detail   # the body can be read only once: keep it on the error for the next caller
+        except AttributeError:
+            pass
+    return detail
+
+
 @contextlib.contextmanager
 def span(kind, name, **attrs):
     """One step: kind = guard, model, cache, search, rerank, tool...; yields its dict, so the caller can add what it found."""
@@ -55,7 +77,7 @@ def span(kind, name, **attrs):
     try:
         yield s
     except Exception as e:
-        s["error"] = repr(e)[:300]
+        s["error"] = describe(e)
         raise
     finally:
         s["end_ms"] = t.ms()
