@@ -411,7 +411,7 @@
    "question": "How do I get my money back?",
    "answer": "Return the shoes; a person in the shop checks the return and approves the refund, and the money goes back to the card or account you paid with within 5 working days of approval.",
    "must_keep": [
-    "approves",
+    "approve",
     "5 working days"
    ],
    "key": "within 5 working days",
@@ -750,7 +750,7 @@
    "answer": "Within 5 working days of approval.",
    "must_keep": [
     "5 working days",
-    "approval"
+    "approv"
    ],
    "key": "within 5 working days",
    "evidence": [

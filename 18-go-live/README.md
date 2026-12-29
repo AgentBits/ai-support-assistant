@@ -46,9 +46,10 @@ Where its 4.26 s went (median of 3): the model calls about 92% (the answer 61%, 
 | start / restart / back by itself after a crash (`kill -9`) | 4.2 s / 4.6 s / 5.9 s to `/health`; the restart kept the 83 chunks, the 6 orders and every trace, and rebuilt nothing |
 | where one answer's time goes | the model calls 92–100%; search and the re-ranker 2–6%. On order and refund questions the guard model calls take longer than the answer (3.1–3.4 s of 4.6–6.8 s) |
 | a 👎 to the step that caused it | the trace id is on every vote. `trace.py down` named the right step for 2 of 3 really wrong replies (the answer check blocking a right reply; the model's own search words missing the page); for the third it blamed the model, and the trace showed search had missed the page |
-| a deliberate regression (`TOP_CHUNKS=1`, on purpose, to test) | right answers 66 → 59 of 69; `eval_live.py` raised the alert 31 answers (78 s) after the change, with no alert before it |
+| a deliberate regression (`TOP_CHUNKS=1`, on purpose, to test) | right answers 66 → 57 of 69 as `eval_live.py` scores them; it raised the alert 37 answers (100 s) after the change, with no alert before it. Checked by hand, 67 → 60 of 69: a smaller drop, and with every hand verdict counted the alert does not fire (see below) |
 
-- The regression was **faster and cheaper** (1.67 s instead of 2.46 s, 21% cheaper per answer), and the model judge still called every answer faithful. Only the checks against known answers caught it.
+- The regression was **faster and cheaper** (2.02 s instead of 2.50 s, 18% cheaper per answer), and the model judge still called every answer faithful (14 of 14). Only the checks against known answers caught it.
+- **The known-answer test had word mistakes, so it was fixed and run again.** The first run marked right answers wrong because the test wanted an exact word: q16 wanted "approves" (the reply said "approved"), f07 "approval" (the reply said "approving"). `tests17.json` now has `approve` and `approv`, so every form counts. Two more are wrong only to the automatic check, and were left as they are and checked by hand: n02's reply has the phone number, but the trace hides it as `[phone]`, so `eval_live.py` can't see it; l03 and one f12 say the right thing in other words. All of them counted, the regression scores 60 of 69 and the window stays above the alert line: a drop this small is close to what the check can tell apart from noise.
 - Two of the five 👎 were on answers that were right ("must approve" instead of "approves"): feedback is noisy, and the trace shows when the app wasn't at fault.
 
 ## What changed in this folder
@@ -266,6 +267,59 @@ python eval_live.py --sample 0.5 --judge 0.1 # half the answers; one in ten also
 ```
 
 For every answer it prints which checks failed and the share right over the last 20 known questions. It only knows the right answer for questions in `tests17.json` (sent with their test id, or the same words with no earlier turns), so mix some test questions into real traffic. It writes `traces/eval_live.jsonl`, and `traces/alerts.jsonl` when the share right drops more than 0.15 below the first 20.
+
+## Put it online (Render, free)
+
+This puts the app on a public web address, behind a password. Use made-up data only, as in this series.
+
+**What changes on Render's free plan:** 0.1 CPU and 512 MB of memory. The re-ranker (PyTorch) doesn't fit, so the app runs with `RERANK=none`. It goes to sleep after 15 minutes with no visits; the next visit waits about a minute while it wakes and builds the index again. Every file it writes is lost when it sleeps, restarts or is deployed again: `traces/`, the feedback, any change to `orders.db`. Ollama isn't there either, so the embeddings come from a hosted service (here Sarvam AI's `embeddinggemma-2`).
+
+**What we measured first (Mac Studio, 12-29, 56 test questions, Claude Haiku 5.5, checked by hand):**
+
+| embeddings | re-ranker | right of 56 | median reply | memory |
+|---|---|---|---|---|
+| nomic (Ollama, this series) | on | 54 | 2.26 s | 1,142 MB |
+| nomic | none | 53 | 2.12 s | 163 MB |
+| Sarvam `embeddinggemma-2`, with its prefixes | on | 53 | 4.68 s | 1,143 MB |
+| Sarvam, with its prefixes | none | 53 | 4.59 s | 163 MB |
+
+With Sarvam the re-ranker made no difference here; the hosted embeddings add about 2.3 s per answer. In a Linux container limited like Render free (`--memory 512m --cpus 0.1`) the app was ready in 29 s and peaked at about 95 MB.
+
+**1. The code.** Put it in a GitHub repository your Render account can reach (private is fine).
+
+**2. A web service.** Render dashboard → New → Web Service. Connect GitHub (give the Render app only this repository), pick the repository and its branch. Root Directory: `18-go-live`. Language: Python 3. Instance type: Free.
+
+**3. Commands:**
+- Build command: `pip install pypdf==7.4.2 lancedb==0.42.1` (only what the app needs with `RERANK=none`: no PyTorch, 393 MB instead of about 1.3 GB)
+- Start command: `python orders.py && python ingest.py && python index.py && python app.py`
+
+The index is built at start, where the settings below are certain to be there. The cost: each wake from sleep builds it again (a few seconds of embedding calls for this shop's pages).
+
+**4. Environment** (the service → Environment → Add variable):
+
+| Name | Value | Why |
+|---|---|---|
+| `HOST` | `0.0.0.0` | Render only reaches an app listening on every address |
+| `APP_PASSWORD` | a long password of your own | Every page asks for it (any user name). Without it, anyone with the address can use your API key. The app prints a WARNING when `HOST` isn't `127.0.0.1` and there is no password |
+| `RERANK` | `none` | The re-ranker doesn't fit in 512 MB |
+| `LLM_BASE_URL` | `https://api.anthropic.com/v1` | The chat model |
+| `LLM_MODEL` | `claude-haiku-5-5` | |
+| `LLM_API_KEY` | your Anthropic key | A secret: only on Render's Environment page, never in the repository |
+| `TEMPERATURE` | `none` | Claude Haiku 5.5 rejects a temperature (HTTP 400). `none` leaves it out of the request |
+| `EMBED_BASE_URL` | `https://api.sarvam.ai/v2` | The embeddings (OpenAI-style) |
+| `EMBED_MODEL` | `embeddinggemma-2` | 768 numbers per text |
+| `EMBED_API_KEY` | your Sarvam key | A secret, like the Anthropic key |
+| `EMBED_DOC_PREFIX` | `title: none \| text: ` | This model wants a short prefix before each page… |
+| `EMBED_QUERY_PREFIX` | `task: search result \| query: ` | …and a different one before each question. Both empty by default; a new prefix builds the index again |
+| `CACHE_THRESHOLD` | `0.97` | Measured for these embeddings with their prefixes: the lowest with no wrong hits. At 0.95, *Can I return shoes?* (0.967) would get the answer to *Can I return shoes I wore once?* |
+| `PYTHON_VERSION` | `3.12.16` | The version this folder is tested on; Render's default is newer |
+| `PORT` | don't set it | Render sets it |
+
+**5. Health check.** In the service's settings, set the health check path to `/health`. Without the password it answers only `{"ok": true}` or `{"ok": false}`.
+
+**6. Deploy.** Click Deploy and watch the logs until they say `Password: on` and `Ready in … s`. Open `https://<your-service>.onrender.com`; the browser asks for the password.
+
+**7. Take it down when you're done:** the service → Settings → Delete Web Service. Until then, anyone with the address and the password can use your API keys.
 
 ## Troubleshooting
 
