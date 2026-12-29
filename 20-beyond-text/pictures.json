@@ -1,0 +1,20 @@
+{
+ "7c5ff6405bb6e5b4debf97b6bc494a0ad38a5a3764a1db7e1305e96209877d71:model:claude-haiku-5-5": {
+  "text": "Title: Blue Kite Shoes receipt\n\nWhat it is: A scanned shop receipt.\n\nBLUE KITE SHOES\nbluekiteshoes.com\nRECEIPT\nOrder: 1103\nDate: 10 Dec 2026 14:32\nCustomer: A. Patel\nHarbour Boot KL-4710 size 8 x1: 99.00\nDelivery: 4.00\nTOTAL: 103.00\nPaid by: Visa ending 4821\nPrices include tax: 103.00\nReturns within 14 days of delivery, unworn, with this receipt.\nThank you!",
+  "how": "model",
+  "model": "claude-haiku-5-5",
+  "prompt_tokens": 2042,
+  "reply_tokens": 199,
+  "seconds": 1.48,
+  "read_on": "2026-12-29"
+ },
+ "c06d36c06bc21e9b87d3f8b48ccc7be3af61642b9a218c5fa858a9c1fd36ad97:model:claude-haiku-5-5": {
+  "text": "Title: Blue Kite Shoes · Adult size chart\nWhat it is: A size chart.\n\nMeasure your foot from the heel to the longest toe, then find your size.\n\nEU 35: UK: 2.5; US men: 3.5; US women: 5; Foot length (cm): 22.5.\nEU 36: UK: 3.5; US men: 4.5; US women: 6; Foot length (cm): 23.\nEU 37: UK: 4; US men: 5; US women: 6.5; Foot length (cm): 23.5.\nEU 38: UK: 5; US men: 6; US women: 7.5; Foot length (cm): 24.\nEU 39: UK: 6; US men: 7; US women: 8.5; Foot length (cm): 25.\nEU 40: UK: 6.5; US men: 7.5; US women: 9; Foot length (cm): 25.5.\nEU 41: UK: 7; US men: 8; US women: 10; Foot length (cm): 26.\nEU 42: UK: 8; US men: 9; US women: 11; Foot length (cm): 27.\nEU 43: UK: 9; US men: 10; US women: 12; Foot length (cm): 27.5.\nEU 44: UK: 9.5; US men: 10.5; US women: 12.5; Foot length (cm): 28.\nEU 45: UK: 10.5; US men: 11.5; US women: 13.5; Foot length (cm): 29.\nEU 46: UK: 11; US men: 12; US women: 14; Foot length (cm): 29.5.\nEU 47: UK: 12; US men: 13; US women: 15; Foot length (cm): 30.",
+  "how": "model",
+  "model": "claude-haiku-5-5",
+  "prompt_tokens": 1089,
+  "reply_tokens": 913,
+  "seconds": 3.53,
+  "read_on": "2026-12-29"
+ }
+}

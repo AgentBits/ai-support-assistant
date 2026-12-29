@@ -1,0 +1,2 @@
+- Returns: within 14 days of delivery, and only for shoes that have not been worn.
+- Refunds: a person in the shop approves every refund.

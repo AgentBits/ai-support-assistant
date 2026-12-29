@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+vectordb/
+orders.db
+traces/
+.env
+rendered/

@@ -1,0 +1,81 @@
+# Glossary
+
+Every word the series has explained so far. Each folder's glossary has all the words from the videos before it, plus the new ones. The last folder has them all.
+
+## New in video 1: Why AI guesses
+
+| Word | What it means | In our shop |
+|---|---|---|
+| **Model** | A program that reads text and writes what is likely to come next, one small piece at a time. It doesn't look facts up. | Llama 3.2 (3B) on a laptop, behind our support assistant. |
+| **Training** | How a model learned: by reading a huge amount of text before we ever used it. What it "knows" is a mix of everything it read, not our shop. | It read thousands of shop pages that say "30 days", so 30 felt likely. |
+| **Token** | One small piece of text, often a word or part of a word. A model reads and writes tokens, and their count is how much it has to read. | "unworn" is two tokens: "un" + "worn". Our first prompt was 67 tokens. |
+| **Prompt** | Everything the model reads before it answers: our instructions, any documents we add, and the customer's message. If a fact isn't in the prompt, the model can only guess it. | At first the prompt held only "You are the support assistant…" and the question. The returns rule wasn't in it. |
+| **Grounding** | Putting your own facts into the prompt so the model answers from them instead of guessing. | Adding `rules.md` to the prompt turned "30 days" into "14 days". |
+
+## New in video 2: Follow every rule
+
+| Word | What it means | In our shop |
+|---|---|---|
+| **System prompt** | The part of the prompt you write once, which the model reads before every chat: who it is, how to behave, what it knows. | `instructions.md` + `rules.md` + `examples.md`, put together by `prompt_for` in `app.py`. |
+| **Instruction** | A sentence in the system prompt telling the model what to do. Small models follow some instructions better than others, so test every change. | "If the rules don't cover the question, say I don't know." Without it, the model invented a gift wrapping service. |
+| **Few-shot example** | A sample question and answer in the prompt that shows the model what a good answer looks like. ("Few-shot" = a few examples.) | Showing one "I don't know" answer and one refund answer stopped it saying "I don't know" to everything. |
+| **Temperature** | A setting for how often the model takes a chance on a less likely token. 0: always the most likely token, so the same answer every time. Higher (Ollama's default is 0.8): more varied answers, and more chances to be wrong. It never makes the model know more. | At 1.2, one of four answers to "How long do I have to return them?" was wrong; at 0, four of four were right. This folder uses 0. |
+
+## New in video 3: Too big to fit
+
+| Word | What it means | In our shop |
+|---|---|---|
+| **Context window** | How much text a model can read at once: its room, counted in tokens. Everything in the prompt, and the answer, must fit. The size depends on the model and on how it's run. | 32,768 tokens on our computer; 4,096 on the laptop in video 1. The whole help centre is 4,562. |
+| **Retrieval** | Finding the pieces of text a question needs, before the model answers. | `retrieve()` picks the 2 help pages that share the most words with the question. |
+| **RAG** | Retrieval-augmented generation: find the right text, add it to the prompt, then let the model write the answer from it. | Delivery: 2 pages sent, answered from `help/03-delivery-times.md`, with a prompt of 463 tokens instead of 4,562. |
+
+## New in video 4: Messy documents
+
+| Word | What it means | In our shop |
+|---|---|---|
+| **Document loader** | Code that reads a file, a web page or a PDF, and gives you its text. | `ingest.py` loads 30 web pages and one PDF from `source/`. |
+| **Parsing** | Reading the structure of a file, its tags or its pages, to know what each piece of text is. | `PageText` reads each page's tags and keeps what is inside `<article>`. |
+| **Cleaning** | Taking out everything that isn't content: menus, banners, footers, page numbers. | All 31 documents: 9,921 tokens as copied, 5,220 after cleaning. The footer's "Free delivery on orders over 50" is gone. |
+| **Metadata** | Data about the data: each document's title, source, type and date. | The four lines above `---` in every file in `docs/`, for example `source: source/pdf/terms-of-sale.pdf`. |
+
+## New in video 5: Cut in the right place
+
+| Word | What it means | In our shop |
+|---|---|---|
+| **Chunk** | A small piece of a document that is searched, and sent to the model, on its own. | 78 chunks from 31 documents. The gift card answer is in `terms of sale · 5. Returns and refunds · part 2`. |
+| **Chunk size** | The most text in one chunk. | `CHUNK_SIZE=80` words. 40, 150 and whole sections scored lower on our 13 questions. |
+| **Overlap** | Words repeated at the start of a chunk from the end of the one before, so a cut doesn't lose what came just before it. | `CHUNK_OVERLAP=20`. The gift card chunk went from rank 11 to rank 1. |
+| **Chunking strategy** | How you decide where to cut: by size, by heading, or both. | Ours: headings first, then 80-word pieces with 20 words of overlap. |
+
+## New in video 6: Find by meaning
+
+| Word | What it means | In our shop |
+|---|---|---|
+| **Embedding** | A list of numbers, made by an embedding model, that stands for the meaning of a text. | `nomic-embed-text` gives 768 numbers for each chunk and each question. |
+| **Vector** | A list of numbers. Every embedding is a vector. | 78 chunk vectors, kept in `VECTORS` when the app starts. |
+| **Similarity** | How close two vectors point: higher = closer in meaning (1 = the same direction). We use cosine similarity. With our model, only the order of the scores counts. | The fee question and the free-return-label chunk: 0.59, the highest of all 78. All 78 chunks score between 0.3 and 0.6, so a score of a half does not mean related. |
+| **Top k** | Keeping the k best results. | `TOP_CHUNKS=5`: the five most similar chunks go into the prompt. |
+
+## New in video 7: Search it fast
+
+| Word | What it means | In our shop |
+|---|---|---|
+| **Vector database** | A database that keeps chunks, their vectors and metadata in tables, and finds the closest vectors fast. | LanceDB: table `chunks` in `vectordb/`, 83 rows. |
+| **Index** | A structure built ahead of time, so a search doesn't have to check every row. | An HNSW index on 50,000 rows: built in 4.3 s, 5.4 ms per question (17.4 ms without it). |
+| **Exact search** (also called flat) | Comparing the question with every row: always finds the true closest. | 83 of 83 rows checked; 50,000 rows in 17.4 ms. |
+| **Approximate nearest neighbour search (ANN)** | Finding close vectors quickly, at the cost of sometimes missing one. | Our small HNSW (`demo_hnsw.py`) checked 30 of 83 rows for the fee question and missed the 4th of the exact top 5 (gift cards). |
+| **HNSW** | Hierarchical Navigable Small World: a popular ANN index made of layers of links between vectors, searched from the top down. | `index.py` builds one when there are 5,000 rows or more. |
+| **IVF** (inverted file index) | Vectors grouped into clusters ahead of time; a search checks only the closest clusters. | `demo_ivf_lsh.py`, 6 clusters: checking 1 cluster (19) missed the answer, checking 2 (44) found it first. |
+| **LSH** (locality-sensitive hashing) | Random cuts sort the vectors into buckets; a search checks only the question's bucket. | 4 random cuts: the fee question landed in an empty bucket and found nothing. Real LSH uses many sets of cuts. |
+| **Quantization** | Storing each vector in fewer bytes, a little less exact. Scalar (SQ): each number in 1 byte. Product (PQ): pieces of the vector stored as short codes. | 8-bit SQ of one of our vectors: 3,072 → 768 bytes, no number moved by more than 0.0006. |
+| **Metadata filter** | Searching only the rows whose metadata matches. | `python search.py "Can I return it?" --where "type = 'PDF'"` |
+
+## New in video 8: Words still matter
+
+| Word | What it means | In our shop |
+|---|---|---|
+| **Keyword search** | Finding the chunks that contain the question's words, with a keyword (full-text) index. | `python search.py "How much is the BK-2230?" --mode keyword` puts `our-shoes part 2` first. |
+| **Keyword index** (also called an inverted index or full-text index) | Every word, and the chunks it appears in, built ahead of time. Very common words (stop words) are left out, and words are cut to their stem, so *shoes* and *shoe* count as one. | Ours keeps 784 words for 83 chunks. `BK-2230` becomes two words, `bk` and `2230`; `2230` is only in `our-shoes part 2`. |
+| **BM25** | A way to score keyword matches: words that appear more often in a chunk count more, rare words count most, and long chunks count a little less. | The chunk with BK-2230 scored 7.38; the next one 3.78. |
+| **Hybrid search** | Running meaning search and keyword search, and merging the results. | `SEARCH_MODE=hybrid`: the answer was in the chunks for 17 of 18 questions. |
+| **Reciprocal rank fusion (RRF)** | Merging ranked lists: each item gets 1 ÷ (60 + its rank) from each list, added up. | `our-shoes part 3`: 1/63 + 1/62 = 0.0320, first. |
