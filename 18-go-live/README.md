@@ -64,6 +64,8 @@ Where its 4.26 s went (median of 3): the model calls about 92% (the answer 61%, 
 
 ## How to run it
 
+New to this? **[SETUP.md](SETUP.md)** is a step-by-step guide for macOS and Windows: installing, keys, running it as a service (`serve.sh`, or `serve.ps1` on Windows), putting it on Render, and what to do when something goes wrong.
+
 ### What you need
 
 | | Minimum | Notes |
@@ -269,6 +271,8 @@ python eval_live.py --sample 0.5 --judge 0.1 # half the answers; one in ten also
 For every answer it prints which checks failed and the share right over the last 20 known questions. It only knows the right answer for questions in `tests17.json` (sent with their test id, or the same words with no earlier turns), so mix some test questions into real traffic. It writes `traces/eval_live.jsonl`, and `traces/alerts.jsonl` when the share right drops more than 0.15 below the first 20.
 
 ## Put it online (Render, free)
+
+Every click and field, step by step, with troubleshooting: [SETUP.md, section 7](SETUP.md#7-put-it-online-on-render).
 
 This puts the app on a public web address, behind a password. Use made-up data only, as in this series.
 
