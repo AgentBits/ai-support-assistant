@@ -255,9 +255,9 @@ def search(question, k, where=None):
     if SEARCH_MODE == "keyword":
         query, score = table.search(question, query_type="fts"), lambda row: row["_score"]
     elif SEARCH_MODE == "hybrid":
-        query, score = table.search(query_type="hybrid").vector(embed([question])[0]).text(question), lambda row: row["_relevance_score"]
+        query, score = table.search(query_type="hybrid").vector(embed([question], query=True)[0]).text(question), lambda row: row["_relevance_score"]
     else:
-        query, score = table.search(embed([question])[0]).distance_type("cosine"), lambda row: 1 - row["_distance"]
+        query, score = table.search(embed([question], query=True)[0]).distance_type("cosine"), lambda row: 1 - row["_distance"]
     if where:
         query = query.where(where, prefilter=True)   # video 14: access control, before the search
     if SEARCH_MODE == "hybrid":

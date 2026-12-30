@@ -18,7 +18,7 @@ def similarity(a, b):
 
 def lookup(question, user, version, threshold, log, info=None):
     """The closest earlier answer this user may get, if it is close enough. Returns (entry or None, the question's vector)."""
-    vector = embed([question])[0]
+    vector = embed([question], query=True)[0]
     best, score, private, stale = None, 0.0, 0, 0
     for e in entries:
         if e["version"] != version:

@@ -34,6 +34,11 @@ CHUNK_OVERLAP = int(os.environ.get("CHUNK_OVERLAP", "20"))  # words repeated fro
 EMBED_BASE_URL = os.environ.get("EMBED_BASE_URL", os.environ.get("LLM_BASE_URL", "http://127.0.0.1:11434/v1")).rstrip("/")
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "nomic-embed-text")
 EMBED_API_KEY = os.environ.get("EMBED_API_KEY", os.environ.get("LLM_API_KEY", ""))
+# Video 18: some embedding models want a few words in front of each text, one form for the pages and one for questions
+# (read the model's card). Empty by default, so earlier videos are unchanged. EmbeddingGemma 2 (Sarvam):
+#   EMBED_DOC_PREFIX="title: none | text: "   EMBED_QUERY_PREFIX="task: search result | query: "
+EMBED_DOC_PREFIX = os.environ.get("EMBED_DOC_PREFIX", "")
+EMBED_QUERY_PREFIX = os.environ.get("EMBED_QUERY_PREFIX", "")
 INDEX_MIN_ROWS = 5000   # below this, searching every row is already fast; an index needs rows to learn from
 HISTORY = DB_PATH / "history.json"   # one entry per index version: what changed, how long it took
 
@@ -69,9 +74,12 @@ def chunk(source, text):
     return chunks
 
 
-def embed(texts):
+def embed(texts, query=False):
     """Embeddings: the embedding model turns each text into a vector, a list of numbers that stands for its meaning.
-    Texts go in batches of 64, because some services refuse very large requests."""
+    Texts go in batches of 64, because some services refuse very large requests.
+    Video 18: query=True for a question, False for a page; each gets its prefix, if one is set."""
+    prefix = EMBED_QUERY_PREFIX if query else EMBED_DOC_PREFIX
+    texts = [prefix + t for t in texts] if prefix else texts
     headers = {"Content-Type": "application/json"}
     if EMBED_API_KEY:
         headers["Authorization"] = "Bearer " + EMBED_API_KEY
@@ -90,7 +98,10 @@ def sha(text):
 
 
 def settings():
-    return {"embed_model": EMBED_MODEL, "chunk_size": CHUNK_SIZE, "chunk_overlap": CHUNK_OVERLAP}
+    s = {"embed_model": EMBED_MODEL, "chunk_size": CHUNK_SIZE, "chunk_overlap": CHUNK_OVERLAP}
+    if EMBED_DOC_PREFIX:   # video 18: only when set, so an index built without one still matches; a new prefix rebuilds it
+        s["embed_doc_prefix"] = EMBED_DOC_PREFIX
+    return s
 
 
 def current_rows():
