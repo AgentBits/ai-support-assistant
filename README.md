@@ -2,9 +2,9 @@
 
 Build one AI app from an empty folder to a complete, tested RAG assistant, one video at a time.
 
-The app is a customer support assistant for a made-up online shoe shop, Blue Kite Shoes. It starts out guessing. By the end it answers from the shop's own documents, shows where every answer came from, checks real orders, and is safe to put in front of real customers.
+The app is a customer support assistant for a made-up online shoe shop, Blue Kite Shoes. It starts out guessing. By the end it answers from the shop's own documents, shows where every answer came from, checks real orders, and keeps each customer's details to themselves.
 
-You don't need to know any AI to start. The code is in Python, which this series uses but doesn't teach.
+You don't need to know Python or AI already. New words are explained as they come, and each folder tells you, step by step, how to install and run it yourself.
 
 ## How each video works
 
@@ -16,7 +16,7 @@ Videos 1 to 10 run on a small model on your own computer (Llama 3.2 with [Ollama
 
 ## The videos
 
-Start with [Get started](00-get-started): a four-minute tour of every problem below.
+Start with the Get started video: a six-minute tour of every problem below.
 
 | # | Video | The problem | What you learn | Folder |
 |---|---|---|---|---|
@@ -41,11 +41,11 @@ Start with [Get started](00-get-started): a four-minute tour of every problem be
 | 19 | Join the dots | Questions that join several facts | Knowledge graphs, GraphRAG | [19-join-the-dots](19-join-the-dots) |
 | 20 | Beyond text | Size charts are pictures, receipts are scanned | Multimodal RAG, OCR, image embeddings | [20-beyond-text](20-beyond-text) |
 
-New advances in RAG will be added later, five videos at a time.
+Next, videos 21 and 22 build the assistant again the way a real company would, with ready-made tools and frameworks, and put it live on AWS. They're coming soon.
 
 ## How it is made
 
-- It runs on macOS, Linux and Windows.
+- It is tested on macOS and should also run on Linux and Windows. Video 18's [SETUP.md](18-go-live/SETUP.md) has step-by-step setup for macOS and Windows. If something doesn't work, please [open an issue](https://github.com/AgentBits/ai-support-assistant/issues).
 - Each folder has a "What changed" note, so you can see what the video added.
 
 For single topics, see [agentbits-lessons](https://github.com/AgentBits/agentbits-lessons).
