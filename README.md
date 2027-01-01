@@ -2,6 +2,8 @@
 
 Build one AI app from an empty folder to a complete, tested RAG assistant, one video at a time.
 
+Watch the series on YouTube: [Build an AI support assistant (from guessing to RAG)](https://www.youtube.com/playlist?list=PLI5-jw9fOV1s).
+
 The app is a customer support assistant for a made-up online shoe shop, Blue Kite Shoes. It starts out guessing. By the end it answers from the shop's own documents, shows where every answer came from, checks real orders, and keeps each customer's details to themselves.
 
 You don't need any AI experience. A little Python helps you follow the code, and each video's folder tells you, step by step, how to install and run it yourself.
@@ -16,7 +18,7 @@ Videos 1 to 10 run on a small model on your own computer (Llama 3.2 with [Ollama
 
 ## The videos
 
-Start with the Get started video: a six-minute tour of every problem below.
+Start with the [Get started](https://www.youtube.com/playlist?list=PLI5-jw9fOV1s) video, first in the playlist: a six-minute tour of every problem below.
 
 | # | Video | The problem | What you learn | Folder |
 |---|---|---|---|---|
